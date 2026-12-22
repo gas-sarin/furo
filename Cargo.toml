@@ -1,0 +1,15 @@
+[package]
+name = "furo"
+version = "0.2.0"
+edition = "2021"
+
+[dependencies]
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client"] }
+tiny-skia = "0.11"
+fontdue = "0.9"
+memmap2 = "0.9"
+
+[profile.release]
+lto = true
+strip = true

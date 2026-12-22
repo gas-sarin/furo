@@ -1,0 +1,29 @@
+name: build
+on:
+  push:
+    branches: ['**']
+permissions:
+  contents: write
+jobs:
+  bin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - run: |
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang
+          cargo build --release --target aarch64-linux-android
+          V=0.2.${{ github.run_number }}
+          P=deb/data/data/com.termux/files/usr
+          install -Dm755 target/aarch64-linux-android/release/furo $P/bin/furo
+          install -Dm644 furo.desktop $P/share/applications/furo.desktop
+          install -Dm644 furo.svg $P/share/icons/hicolor/scalable/apps/furo.svg
+          mkdir deb/DEBIAN
+          printf 'Package: furo\nVersion: %s\nArchitecture: aarch64\nMaintainer: Cosmic-BitFlip\nDescription: Game launcher para tx-home\n' $V > deb/DEBIAN/control
+          dpkg-deb -Zxz --root-owner-group --build deb furo_${V}_aarch64.deb
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.2.${{ github.run_number }}
+          files: furo_*.deb
